@@ -79,13 +79,13 @@ def vertical_asymptotes(expression: sp.Expr, variable: sp.Symbol) -> set[sp.Expr
             continue
         boundaries = ((intr.start, '+'), (intr.end, '-'))
 
-    for point, direction in boundaries:
-        if not point.is_finite:
-            continue
+        for point, direction in boundaries:
+            if not point.is_finite:
+                continue
 
-        limit = sp.limit(expression, variable, point, dir=direction)
-        if limit in (sp.oo, -sp.oo):
-            asymptotes.add(point)
+            limit = sp.limit(expression, variable, point, dir=direction)
+            if limit in (sp.oo, -sp.oo):
+                asymptotes.add(point)
     return asymptotes
 
 def oblique_asymptotes( expression: sp.Expr, variable: sp.Symbol) -> set[tuple[sp.Expr, sp.Expr]]:
