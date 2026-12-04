@@ -13,7 +13,7 @@ def explain_analysis(formula: str, report_json: str) -> str:
     client = OpenAI(
         base_url='https://integrate.api.nvidia.com/v1',
         api_key=api_key,
-        timeout=30.0,
+        timeout=90.0,
     )
     response = client.chat.completions.create(
         model='nvidia/nemotron-3-ultra-550b-a55b',
@@ -33,6 +33,7 @@ def explain_analysis(formula: str, report_json: str) -> str:
                     'противоречие, назови конкретное поле и объясни его.\n\n'
 
                     'Оформи подробный разбор на русском языке в Markdown. '
+                    'Показывай результаты в математическом виде. Вместо Union(Interval.open(...)) записывай сами интервалы. Имена полей JSON опускай.'
                     'Используй русские заголовки. Формулы внутри строки '
                     'оформляй между $ и $, отдельные формулы — между $$ и $$. '
                     'Для каждого пункта дай результат, объяснение и способ '

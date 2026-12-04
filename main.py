@@ -48,8 +48,28 @@ def main():
         try:
             report_json = report_path.read_text(encoding='utf-8')
             explanation = explain_analysis(parsed_formula, report_json)
+            explanation = (
+                explanation
+                .replace(r'\(', '$')
+                .replace(r'\)', '$')
+                .replace(r'\[', '$$')
+                .replace(r'\]', '$$')
+            )
+
+            first = sp.latex(result['first_derivative'])
+            second = sp.latex(result['second_derivative'])
+
             markdown_path = output_dir / 'analysis.md'
-            markdown_path.write_text(explanation + '\n', encoding='utf-8')
+            markdown_path.write_text(
+                '# Исследование функции\n\n'
+                f'$$f(x) = {sp.latex(expression)}$$\n\n'
+                '## Производные для сверки\n\n'
+                f'$$f\'(x) = {first}$$\n\n'
+                f'$$f\'\'(x) = {second}$$\n\n'
+                '## Подробное объяснение\n\n'
+                f'{explanation}\n',
+                encoding='utf-8',
+            )
             print(f'Отчёт сохранён: {markdown_path}')
         except (APIError, RuntimeError) as error:
             print(f'Ошибка ИИ ({type(error).__name__}): {error}')
