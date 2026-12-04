@@ -20,6 +20,18 @@ def main():
         return
 
     result = analyze_function(expression, x)
+    parsed_formula = sp.sstr(expression)
+    print(f'Распознано: f(x) = {parsed_formula}')
+    print('\nРезультаты для сверки')
+    print("f'(x)  =", result['first_derivative'])
+    print("f''(x) =", result['second_derivative'])
+
+    for k, b in result['oblique_asymptotes']:
+        print('Наклонная асимптота: y =', k*x + b)
+
+    increasing, decreasing = result['first_derivative_signs']
+    print('Возрастает:', increasing if increasing else 'нет')
+    print('Убывает:', decreasing if decreasing else 'нет')
     fig = plot_function(expression, x, analysis=result)
     output_dir = Path('output')
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -35,8 +47,10 @@ def main():
     if answer in ('д', 'да'):
         try:
             report_json = report_path.read_text(encoding='utf-8')
-            explanation = explain_analysis(text, report_json)
-            print('Ответ модели:', explanation)
+            explanation = explain_analysis(parsed_formula, report_json)
+            markdown_path = output_dir / 'analysis.md'
+            markdown_path.write_text(explanation + '\n', encoding='utf-8')
+            print(f'Отчёт сохранён: {markdown_path}')
         except (APIError, RuntimeError) as error:
             print(f'Ошибка ИИ ({type(error).__name__}): {error}')
             body = getattr(error, 'body', None)

@@ -18,4 +18,6 @@ def analyze_function(
         'second_derivative_signs': derivative_sign_intervals(expression, variable, order=2),
         'local_extrema': local_extrema(expression, variable),
         'inflection_points': inflection_points(expression, variable),
+        'first_derivative': sp.diff(expression, variable),
+        'second_derivative': sp.diff(expression, variable, 2),
     }
