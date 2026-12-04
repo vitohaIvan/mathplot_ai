@@ -108,7 +108,66 @@ def stationary_points(expression: sp.Expr, variable: sp.Symbol) -> sp.Set:
     domain = real_domain(expression, variable)
     return sp.solveset(derivative, variable, domain)
 
-x = sp.Symbol('x', real=True)
+def derivative_sign_intervals(expression: sp.Expr, variable: sp.Symbol, order: int = 1) -> tuple[sp.Set, sp.Set]:
+    """Возвращает множества, где производная положительна и отрицательна."""
+    derivative = sp.diff(expression, variable, order)
+    domain = real_domain(expression, variable)
 
+    pos = sp.solve_univariate_inequality(
+        derivative > 0, variable, relational=False, domain=domain)
+    neg = sp.solve_univariate_inequality(
+        derivative < 0, variable, relational= False, domain=domain)
+    return (pos,neg)
 
+def _interval_bounds(points: sp.Set) -> tuple[set[sp.Expr], set[sp.Expr]]:
+    """Собирает начала и концы интервалов."""
+    parts = points.args if isinstance(points, sp.Union) else (points,)
+    starts = set()
+    ends = set()
 
+    for part in parts:
+        if isinstance(part, sp.Interval):
+            starts.add(part.start)
+            ends.add(part.end)
+
+    return starts, ends
+
+def local_extrema(expression: sp.Expr, variable: sp.Symbol
+        ) -> tuple[set[tuple[sp.Expr, sp.Expr]], set[tuple[sp.Expr, sp.Expr]]]:
+    """Возвращает пару множеств: точки максимумов и минимумов."""
+    maxima = set()
+    minima = set()
+    points = stationary_points(expression, variable)
+
+    if points == sp.S.EmptySet:
+        return maxima, minima
+
+    if not isinstance(points, sp.FiniteSet):
+        raise NotImplementedError('Ожидается конечное множество стационарных точек')
+
+    pos, neg = derivative_sign_intervals(expression, variable)
+    pos_starts, pos_ends = _interval_bounds(pos)
+    neg_starts, neg_ends = _interval_bounds(neg)
+
+    for x in points:
+        if x in pos_ends and x in neg_starts:
+            maxima.add((x, evaluate(expression, variable, x)))
+        elif x in neg_ends and x in pos_starts:
+            minima.add((x, evaluate(expression, variable, x)))
+
+    return maxima, minima 
+
+def inflection_points(expression: sp.Expr, variable: sp.Symbol) -> set[tuple[sp.Expr, sp.Expr]]:
+    """Возвращает точки перегиба в виде пар (x, y)."""
+    pos, neg = derivative_sign_intervals(expression, variable, order=2)
+    pos_starts, pos_ends = _interval_bounds(pos)
+    neg_starts, neg_ends = _interval_bounds(neg)
+
+    candidates = (pos_ends & neg_starts) | (neg_ends & pos_starts)
+    domain = real_domain(expression, variable)
+    points = set()
+    for x in candidates:
+        if x in domain:
+            y = evaluate(expression, variable, x)
+            points.add((x, y))
+    return points
