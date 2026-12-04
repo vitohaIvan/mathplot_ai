@@ -1,4 +1,6 @@
 import sympy as sp
+from sympy.calculus.util import continuous_domain
+
 
 def evaluate(expression: sp.Expr, variable: sp.Symbol, 
              value : int | float | sp.Expr) -> sp.Expr:
@@ -16,3 +18,32 @@ def y_intercept(expression: sp.Expr, variable: sp.Symbol) -> tuple[int, sp.Expr]
         return (0,y)
     return None
 
+def real_domain(expression: sp.Expr, variable: sp.Symbol) -> sp.Set:
+    """Возвращает действительную область определения выражения."""
+    return continuous_domain(expression, variable, sp.S.Reals)
+
+def x_intercepts(expression: sp.Expr, variable: sp.Symbol) -> sp.Set:
+    """Возвращает значения x, при которых график пересекает или касается Ox."""
+    domain = real_domain(expression, variable)
+    return sp.solveset(expression, variable, domain)
+
+def function_parity(expression: sp.Expr, variable: sp.Symbol) -> str:
+    """Определяет четность функции"""
+    reflected = evaluate(expression, variable, -variable)
+
+    original_domain = real_domain(expression, variable)
+    reflected_domain = real_domain(reflected, variable)
+
+    if original_domain != reflected_domain:
+        return 'neither'
+
+    is_even = sp.simplify(reflected-expression) == 0
+    is_odd = sp.simplify(reflected+expression) == 0
+
+    if is_even and is_odd: 
+        return 'both'
+    if is_even:
+        return 'even'
+    if is_odd:
+        return 'odd'
+    return 'neither'
