@@ -17,10 +17,11 @@ def main():
         print(f'Ошибка ввода: {error}')
         return
 
+    result = analyze_function(expression, x)
     fig = plot_function(expression, x)
     output_dir = Path('output')
     output_dir.mkdir(parents=True, exist_ok=True)
-    result = analyze_function(expression, x)
+
     report_path = output_dir / 'analysis.json'
 
     with report_path.open('w', encoding='utf-8') as file:

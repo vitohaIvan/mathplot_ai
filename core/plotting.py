@@ -4,7 +4,8 @@ import sympy as sp
 from .symbolic import *
 
 def plot_function(expression: sp.Expr, variable: sp.Symbol,
-                  x_min: float = -5, x_max: float = 5):
+                x_min: float = -5, x_max: float = 5, *,
+                analysis: dict[str, object] | None = None,):
     """Построения графика"""
     calculate = sp.lambdify(variable, expression, modules='numpy')
 
@@ -21,6 +22,14 @@ def plot_function(expression: sp.Expr, variable: sp.Symbol,
             x_values = x_values[1:]
         if intr.right_open:
             x_values = x_values[:-1]
-        ax.plot(x_values, calculate(x_values))
+        y_values = np.broadcast_to(calculate(x_values), x_values.shape)
+        ax.plot(x_values, y_values)
+
+    if analysis is not None:
+        for value in analysis['vertical_asymptotes']:
+            ax.axvline(float(value), color='gray', linestyle='--')
+
+        for value in analysis['horizontal_asymptotes']:
+            ax.axhline(float(value), color='gray', linestyle='--')
     ax.grid(True)
     return fig

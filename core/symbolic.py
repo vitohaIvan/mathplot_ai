@@ -137,6 +137,8 @@ def local_extrema(expression: sp.Expr, variable: sp.Symbol
     """Возвращает пару множеств: точки максимумов и минимумов."""
     maxima = set()
     minima = set()
+    if not expression.has(variable):
+        return maxima, minima
     points = stationary_points(expression, variable)
 
     if points == sp.S.EmptySet:
