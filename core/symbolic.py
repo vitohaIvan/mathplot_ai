@@ -47,3 +47,68 @@ def function_parity(expression: sp.Expr, variable: sp.Symbol) -> str:
     if is_odd:
         return 'odd'
     return 'neither'
+
+def limits_at_infinity(expression: sp.Expr, variable: sp.Symbol) -> tuple[sp.Expr, sp.Expr]:
+    """Возвращает пределы при x → −∞ и x → +∞."""
+    pos_inf = sp.limit(expression, variable, sp.oo)
+    neg_inf = sp.limit(expression, variable, -sp.oo)
+    return (neg_inf, pos_inf)
+
+def horizontal_asymptotes(expression: sp.Expr, variable: sp.Symbol) -> set[sp.Expr]:
+    """Возвращает высоты горизонтальных асимптот."""
+    limits = limits_at_infinity(expression, variable)
+    heights = set()
+
+    for lim in limits:
+        if lim.is_number and lim.is_real and lim.is_finite:
+            heights.add(lim)
+    return heights
+
+def vertical_asymptotes(expression: sp.Expr, variable: sp.Symbol) -> set[sp.Expr]:
+    """Возвращает координаты вертикальных ассимптот"""
+    domain = real_domain(expression, variable)
+    asymptotes = set()
+
+    if isinstance(domain, sp.Union):
+        intervals = domain.args
+    else:
+        intervals = (domain,)
+    
+    for intr in intervals:
+        if not isinstance(intr, sp.Interval):
+            continue
+        boundaries = ((intr.start, '+'), (intr.end, '-'))
+
+    for point, direction in boundaries:
+        if not point.is_finite:
+            continue
+
+        limit = sp.limit(expression, variable, point, dir=direction)
+        if limit in (sp.oo, -sp.oo):
+            asymptotes.add(point)
+    return asymptotes
+
+def oblique_asymptotes( expression: sp.Expr, variable: sp.Symbol) -> set[tuple[sp.Expr, sp.Expr]]:
+    """Возвращает пары (k, b) для наклонных асимптот."""
+    asymptotes = set()
+
+    for inf in (-sp.oo, sp.oo):
+        k = sp.limit(expression / variable, variable, inf)
+
+        if not (k.is_number and k.is_real and k.is_finite and k != 0):
+            continue
+        b = sp.limit(expression - k * variable, variable, inf)
+        if b.is_number and b.is_real and b.is_finite:
+            asymptotes.add((k, b))
+    return asymptotes
+
+def stationary_points(expression: sp.Expr, variable: sp.Symbol) -> sp.Set:
+    """Возвращает значения x, в которых производная равна нулю."""
+    derivative = sp.diff(expression, variable)
+    domain = real_domain(expression, variable)
+    return sp.solveset(derivative, variable, domain)
+
+x = sp.Symbol('x', real=True)
+
+
+
