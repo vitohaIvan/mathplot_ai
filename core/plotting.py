@@ -7,8 +7,6 @@ def plot_function(expression: sp.Expr, variable: sp.Symbol,
                   x_min: float = -5, x_max: float = 5):
     """Построения графика"""
     calculate = sp.lambdify(variable, expression, modules='numpy')
-    x_values = np.linspace(x_min, x_max, 501)
-    y_values = calculate(x_values)
 
     fig, ax = plt.subplots()
     visible_domain = real_domain(expression, variable).intersect(sp.Interval(x_min, x_max))
