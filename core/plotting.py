@@ -44,5 +44,35 @@ def plot_function(expression: sp.Expr, variable: sp.Symbol,
                 color='gray',
                 linestyle='--',
             )
+        roots = analysis['x_intercepts']
+        if isinstance(roots, sp.FiniteSet):
+            for root in roots:
+                x_coord = float(root)
+                if x_min <= x_coord <= x_max:
+                    ax.scatter(x_coord, 0, color='black', zorder=3, label='Корень')
+
+        maxima, minima = analysis['local_extrema']
+        for point_x, point_y in maxima | minima:
+            x_coord = float(point_x)
+            if x_min <= x_coord <= x_max:
+                ax.scatter(x_coord, float(point_y), color='red', zorder=3, label='Локальный экстремум')
+
+        for point_x, point_y in analysis['inflection_points']:
+            x_coord = float(point_x)
+            if x_min <= x_coord <= x_max:
+                ax.scatter(
+                    x_coord, float(point_y),
+                    color='purple', marker='D', zorder=3, label='Точка перегиба'
+                )
+
+        y_intercept = analysis['y_intercept']
+        if y_intercept is not None and x_min <= 0 <= x_max:
+            _, point_y = y_intercept
+            ax.scatter(0, float(point_y), color='blue', zorder=3, label='Пересечение с Oy')
+
+        handles, labels = ax.get_legend_handles_labels()
+        if labels:
+            unique_entries = dict(zip(labels, handles))
+            ax.legend(unique_entries.values(), unique_entries.keys())
     ax.grid(True)
     return fig
