@@ -6,6 +6,8 @@ from pathlib import Path
 import json
 from core.analysis import analyze_function
 from core.report import to_json_data
+from openai import APIError
+from core.ai_explainer import explain_analysis
 
 def main():
     x = sp.Symbol('x', real=True)
@@ -28,6 +30,19 @@ def main():
         json.dump(to_json_data(result), file, ensure_ascii=False, indent=4)
     fig.savefig(output_dir / 'graph.png', dpi=150)
 
+    answer = input('Показать объяснение ИИ? [д/Н]: ').strip().lower()
+
+    if answer in ('д', 'да'):
+        try:
+            report_json = report_path.read_text(encoding='utf-8')
+            explanation = explain_analysis(text, report_json)
+            print('Ответ модели:', explanation)
+        except (APIError, RuntimeError) as error:
+            print(f'Ошибка ИИ ({type(error).__name__}): {error}')
+            body = getattr(error, 'body', None)
+            if body:
+                print('Ответ NVIDIA:', body)
+        
     plt.show()
 
 if __name__ == '__main__':

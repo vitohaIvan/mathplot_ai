@@ -51,6 +51,8 @@ def plot_function(expression: sp.Expr, variable: sp.Symbol,
         ax.axvline(0, color='0.4', linewidth=0.8, zorder=1)
         ax.set_xlabel('x')
         ax.set_ylabel('y', rotation=0)
+        ax.set_xlim(x_min, x_max)
+        ax.set_ylim(-5, 5)
         fig.tight_layout()
     return fig
 

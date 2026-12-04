@@ -2,3 +2,5 @@ sympy
 numpy
 matplotlib
 pytest
+openai
+python-dotenv
