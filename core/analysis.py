@@ -19,9 +19,3 @@ def analyze_function(
         'local_extrema': local_extrema(expression, variable),
         'inflection_points': inflection_points(expression, variable),
     }
-
-x = sp.Symbol('x', real=True)
-result = analyze_function(x**2 - 4, x)
-
-for key, value in result.items():
-    print(key, value)

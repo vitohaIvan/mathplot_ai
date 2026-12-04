@@ -3,6 +3,9 @@ import sympy as sp
 from core.plotting import plot_function
 from core.parser import parse_function
 from pathlib import Path
+import json
+from core.analysis import analyze_function
+from core.report import to_json_data
 
 def main():
     x = sp.Symbol('x', real=True)
@@ -17,6 +20,11 @@ def main():
     fig = plot_function(expression, x)
     output_dir = Path('output')
     output_dir.mkdir(parents=True, exist_ok=True)
+    result = analyze_function(expression, x)
+    report_path = output_dir / 'analysis.json'
+
+    with report_path.open('w', encoding='utf-8') as file:
+        json.dump(to_json_data(result), file, ensure_ascii=False, indent=4)
     fig.savefig(output_dir / 'graph.png', dpi=150)
 
     plt.show()
