@@ -31,5 +31,18 @@ def plot_function(expression: sp.Expr, variable: sp.Symbol,
 
         for value in analysis['horizontal_asymptotes']:
             ax.axhline(float(value), color='gray', linestyle='--')
+        for k, b in analysis['oblique_asymptotes']:
+            slope = float(k)
+            intercept = float(b)
+
+            y_left = slope * x_min + intercept
+            y_right = slope * x_max + intercept
+
+            ax.plot(
+                [x_min, x_max],
+                [y_left, y_right],
+                color='gray',
+                linestyle='--',
+            )
     ax.grid(True)
     return fig

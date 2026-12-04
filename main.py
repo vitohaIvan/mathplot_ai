@@ -18,7 +18,7 @@ def main():
         return
 
     result = analyze_function(expression, x)
-    fig = plot_function(expression, x)
+    fig = plot_function(expression, x, analysis=result)
     output_dir = Path('output')
     output_dir.mkdir(parents=True, exist_ok=True)
 
