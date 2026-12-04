@@ -23,14 +23,14 @@ def plot_function(expression: sp.Expr, variable: sp.Symbol,
         if intr.right_open:
             x_values = x_values[:-1]
         y_values = np.broadcast_to(calculate(x_values), x_values.shape)
-        ax.plot(x_values, y_values)
+        ax.plot(x_values, y_values, color='tab:blue', label='График функции')
 
     if analysis is not None:
         for value in analysis['vertical_asymptotes']:
-            ax.axvline(float(value), color='gray', linestyle='--')
+            ax.axvline(float(value), color='gray', linestyle='--',label='Вертикальная асимптота')
 
         for value in analysis['horizontal_asymptotes']:
-            ax.axhline(float(value), color='gray', linestyle='--')
+            ax.axhline(float(value), color='gray', linestyle='--', label='Горизонтальная асимптота')
         for k, b in analysis['oblique_asymptotes']:
             slope = float(k)
             intercept = float(b)
@@ -43,6 +43,7 @@ def plot_function(expression: sp.Expr, variable: sp.Symbol,
                 [y_left, y_right],
                 color='gray',
                 linestyle='--',
+                label='Наклонная асимптота'
             )
         roots = analysis['x_intercepts']
         if isinstance(roots, sp.FiniteSet):
@@ -73,6 +74,13 @@ def plot_function(expression: sp.Expr, variable: sp.Symbol,
         handles, labels = ax.get_legend_handles_labels()
         if labels:
             unique_entries = dict(zip(labels, handles))
-            ax.legend(unique_entries.values(), unique_entries.keys())
+            ax.legend(
+                unique_entries.values(),
+                unique_entries.keys(),
+                loc='upper left',
+                bbox_to_anchor=(1.02, 1),
+                borderaxespad=0,
+            )
+    fig.tight_layout()
     ax.grid(True)
     return fig
